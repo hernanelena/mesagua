@@ -1,7 +1,6 @@
-streamlit==1.52.2
-starlette==0.37.2
-streamlit-folium>=0.22.0
+streamlit
 folium
+streamlit-folium
 pandas
 requests
 numpy
