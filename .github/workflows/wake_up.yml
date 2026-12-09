@@ -1,0 +1,45 @@
+name: Despertar App de Streamlit
+
+on:
+  schedule:
+    # Se ejecuta todos los días a las 08:00 y 20:00 UTC
+    - cron: '0 8,20 * * *'
+  # Permite ejecutarlo manualmente desde la pestaña Actions para probar
+  workflow_dispatch:
+
+jobs:
+  wake-up:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Playwright y Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Visitar y despertar la app
+        run: |
+          python -c "
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto('https://mesagua.streamlit.app/', wait_until='networkidle')
+              page.wait_for_timeout(5000)
+
+              # Buscar el botón de reactivación si la app está dormida
+              wake_button = page.locator('button', has_text='Yes, get this app back up!')
+              if wake_button.count() > 0:
+                  print('App dormida detectada. Haciendo clic para despertar...')
+                  wake_button.first.click()
+                  page.wait_for_timeout(15000)
+              else:
+                  print('La app ya estaba activa.')
+
+              browser.close()
+          "
